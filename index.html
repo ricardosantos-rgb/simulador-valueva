@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Valueva Lucro Econômico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: fórmula em chips no topo, painel de resultado com régua retorno x custo, três controles abaixo. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --ink: #1d2a3a;
+  --muted: #5d6b7d;
+  --line: #d6dce6;
+  --green: #3a8a35;
+  --green-soft: #e3f0df;
+  --navy: #1f3f73;
+  --red: #b3392f;
+  --red-soft: #f6e4e1;
+  --slate: #5b6675;
+  --panel: var(--green-soft);
+  --state: var(--green);
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --track: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131a24; --surface: #1b2430; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3a4a;
+    --green: #6cc065; --green-soft: #1d3322; --navy: #7fa6e6; --red: #f08a80; --red-soft: #3a2220;
+    --slate: #9aa7b8; --track: #263140; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131a24; --surface: #1b2430; --ink: #e6ebf2; --muted: #9aa7b8; --line: #2e3a4a;
+  --green: #6cc065; --green-soft: #1d3322; --navy: #7fa6e6; --red: #f08a80; --red-soft: #3a2220;
+  --slate: #9aa7b8; --track: #263140; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-display);
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: 14px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); font-weight: 600; margin: 0; }
+h1 { font-weight: 400; font-size: clamp(26px, 5vw, 34px); margin: 6px 0 0; text-wrap: balance; }
+
+.formula { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 18px; color: var(--muted); }
+.chip { background: var(--surface); border: 1px solid var(--line); border-bottom: 3px solid var(--slate); border-radius: 6px; padding: 7px 12px; min-width: 0; }
+.chip small { display: block; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.chip b { font-family: var(--font-mono); font-weight: 500; font-size: 14px; color: var(--ink); }
+.chip.c-ret { border-bottom-color: var(--green); }
+.chip.c-cus { border-bottom-color: var(--navy); }
+.chip.c-res { border-bottom-color: var(--state); }
+.chip.c-res b { color: var(--state); }
+
+.panel { background: var(--panel); border-radius: 12px; padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; transition: background .25s; }
+.label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.big { font-weight: 300; font-size: clamp(30px, 6vw, 46px); line-height: 1.1; color: var(--state); margin: 4px 0 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 7px; background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--state); }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--state); }
+.explain { margin: 14px 0 0; line-height: 1.5; color: var(--ink); max-width: 36ch; }
+
+.scale { position: relative; align-self: center; padding: 34px 0 52px; }
+.bar { position: relative; height: 12px; border-radius: 6px; background: var(--track); }
+.gap { position: absolute; top: 0; bottom: 0; background: var(--state); opacity: .85; }
+.mark { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; transform: translateX(-50%); }
+.mark.ret { background: var(--green); }
+.mark.cus { background: var(--navy); }
+.tag { position: absolute; transform: translateX(-50%); text-align: center; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.tag i { display: block; font-style: normal; font-family: var(--font-mono); letter-spacing: 0; font-size: 11px; color: var(--ink); font-weight: 500; }
+.tag.top { bottom: calc(100% + 12px); }
+.tag.bot { top: calc(100% + 12px); }
+.ticks { position: absolute; left: 0; right: 0; top: calc(100% + 56px); height: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.spread { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--state); }
+
+.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.card label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.val { font-family: var(--font-mono); font-weight: 600; font-size: 24px; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+.range { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; --c: var(--green); --p: 0%; }
+input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--c) var(--p), var(--line) var(--p)); }
+input[type=range]::-moz-range-track { height: 5px; border-radius: 3px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--c); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c); margin-top: -8px; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--c); }
+input[type=range]:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; border-radius: 4px; }
+
+footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+footer b { color: var(--ink); }
+button { font: inherit; font-size: 12px; color: var(--navy); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+button:hover { background: var(--surface); }
+button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+  .explain { max-width: none; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Gestão baseada em valor · Simulação ilustrativa</p>
+    <h1 id="titulo">Cria ou destrói valor?</h1>
+  </header>
+
+  <div class="formula" aria-label="Fórmula do lucro econômico">
+    <span>(</span>
+    <div class="chip c-ret"><small>Retorno</small><b id="f-ret"></b></div>
+    <span>&minus;</span>
+    <div class="chip c-cus"><small>Custo do capital</small><b id="f-cus"></b></div>
+    <span>) &times;</span>
+    <div class="chip"><small>Capital</small><b id="f-cap"></b></div>
+    <span>=</span>
+    <div class="chip c-res"><small>Lucro econômico</small><b id="f-res"></b></div>
+  </div>
+
+  <section class="panel" id="panel" aria-live="polite">
+    <div>
+      <div class="label">Lucro econômico ao ano</div>
+      <div class="big" id="big"></div>
+      <span class="badge" id="badge"></span>
+      <p class="explain" id="explain"></p>
+    </div>
+    <div class="scale">
+      <div class="bar" id="bar">
+        <div class="gap" id="gap"></div>
+        <div class="mark ret" id="m-ret"></div>
+        <div class="mark cus" id="m-cus"></div>
+        <div class="tag top" id="t-ret">Retorno<i></i></div>
+        <div class="tag bot" id="t-cus">Custo<i></i></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <div class="spread" id="spread"></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="card">
+      <label for="ret"><span class="dot" style="background:var(--green)"></span>Retorno sobre o capital investido</label>
+      <div class="val" id="v-ret"></div>
+      <input type="range" id="ret" min="-20" max="70" step="0.1" style="--c:var(--green)">
+      <div class="range"><span>&minus;20%</span><span>70%</span></div>
+    </div>
+    <div class="card">
+      <label for="cus"><span class="dot" style="background:var(--navy)"></span>Custo médio ponderado do capital</label>
+      <div class="val" id="v-cus"></div>
+      <input type="range" id="cus" min="0" max="40" step="0.1" style="--c:var(--navy)">
+      <div class="range"><span>0%</span><span>40%</span></div>
+    </div>
+    <div class="card">
+      <label for="cap"><span class="dot" style="background:var(--slate)"></span>Capital investido</label>
+      <div class="val" id="v-cap"></div>
+      <input type="range" id="cap" min="0" max="1000" step="1" style="--c:var(--slate)">
+      <div class="range"><span>R$ 100 mil</span><span>R$ 300 mi</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>Valueva</b> · GBV Gestão &amp; Resultado</span>
+    <button type="button" id="reset">Restaurar exemplo</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var DEF = { ret: 10.4, cus: 6.6, cap: 1000000 };
+  var MIN = -20, MAX = 70;
+  var CAP_MIN = 100000, CAP_MAX = 300000000;
+  var LOGR = Math.log(CAP_MAX / CAP_MIN);
+  /* Escala logarítmica: cobre de R$ 100 mil a R$ 300 mi sem esmagar as PMEs menores */
+  function capFrom(t) {
+    var x = CAP_MIN * Math.exp((t / 1000) * LOGR);
+    var m = Math.pow(10, Math.floor(Math.log10(x)) - 1);
+    return Math.min(CAP_MAX, Math.max(CAP_MIN, Math.round(x / m) * m));
+  }
+  function tFrom(k) { return Math.round(Math.log(k / CAP_MIN) / LOGR * 1000); }
+  var $ = function (id) { return document.getElementById(id); };
+  var pct = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function nf(max) { return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: max }); }
+
+  function brl(v) {
+    var s = v < 0 ? '−' : '', a = Math.abs(v);
+    if (a >= 1e6) return s + 'R$ ' + nf(2).format(a / 1e6) + ' mi';
+    if (a >= 1e3) return s + 'R$ ' + nf(a < 1e5 ? 1 : 0).format(a / 1e3) + ' mil';
+    return s + 'R$ ' + nf(0).format(a);
+  }
+  function p(v) { return (v < 0 ? '−' : '') + pct.format(Math.abs(v)) + '%'; }
+  function pos(v) { return ((v - MIN) / (MAX - MIN)) * 100; }
+
+  var ticks = [[-20, '−20%'], [0, '0%'], [20, '20%'], [40, '40%'], [60, '60%']];
+  $('ticks').innerHTML = ticks.map(function (t) {
+    return '<span style="left:' + pos(t[0]) + '%">' + t[1] + '</span>';
+  }).join('');
+
+  function fill(el, v) {
+    var mn = +el.min, mx = +el.max;
+    el.style.setProperty('--p', ((v - mn) / (mx - mn)) * 100 + '%');
+  }
+
+  function render() {
+    var r = parseFloat($('ret').value), c = parseFloat($('cus').value), k = capFrom(parseFloat($('cap').value));
+    var spread = Math.round((r - c) * 10) / 10;
+    var lucro = (spread / 100) * k;
+    var estado = spread > 0 ? 'cria' : spread < 0 ? 'destroi' : 'neutro';
+
+    $('v-ret').textContent = p(r);
+    $('v-cus').textContent = p(c);
+    $('v-cap').textContent = brl(k);
+    $('f-ret').textContent = p(r);
+    $('f-cus').textContent = p(c);
+    $('f-cap').textContent = brl(k);
+    $('f-res').textContent = brl(lucro);
+    $('big').textContent = brl(lucro);
+    fill($('ret'), r); fill($('cus'), c); fill($('cap'), parseFloat($('cap').value));
+
+    var root = document.documentElement.style;
+    root.setProperty('--state', estado === 'destroi' ? 'var(--red)' : estado === 'cria' ? 'var(--green)' : 'var(--slate)');
+    root.setProperty('--panel', estado === 'destroi' ? 'var(--red-soft)' : estado === 'cria' ? 'var(--green-soft)' : 'var(--surface)');
+
+    $('titulo').textContent = estado === 'cria' ? 'Cria ou destrói valor?' : 'Cria ou destrói valor?';
+    $('badge').textContent = estado === 'cria' ? 'Cria valor' : estado === 'destroi' ? 'Destrói valor' : 'Valor neutro';
+    var ab = pct.format(Math.abs(spread)) + ' p.p.';
+    $('explain').textContent = estado === 'cria'
+      ? 'Cada real investido rende mais do que custa captá-lo. O excedente de ' + ab + ' sobre o capital vira lucro econômico.'
+      : estado === 'destroi'
+        ? 'Cada real investido rende menos do que custa captá-lo. A diferença de ' + ab + ' sobre o capital consome o resultado.'
+        : 'O retorno apenas cobre o custo do capital. Não sobra lucro econômico.';
+
+    var pr = pos(r), pc = pos(c);
+    $('m-ret').style.left = pr + '%';
+    $('m-cus').style.left = pc + '%';
+    $('gap').style.left = Math.min(pr, pc) + '%';
+    $('gap').style.width = Math.abs(pr - pc) + '%';
+    $('t-ret').style.left = pr + '%';
+    $('t-cus').style.left = pc + '%';
+    $('t-ret').querySelector('i').textContent = p(r);
+    $('t-cus').querySelector('i').textContent = p(c);
+    $('spread').textContent = 'Spread: ' + (spread > 0 ? '+' : spread < 0 ? '−' : '') + pct.format(Math.abs(spread)) + ' p.p.';
+  }
+
+  ['ret', 'cus', 'cap'].forEach(function (id) { $(id).addEventListener('input', render); });
+  $('reset').addEventListener('click', function () {
+    $('ret').value = DEF.ret; $('cus').value = DEF.cus; $('cap').value = tFrom(DEF.cap); render();
+  });
+  $('ret').value = DEF.ret; $('cus').value = DEF.cus; $('cap').value = tFrom(DEF.cap);
+  render();
+})();
+</script>
+
+</body></html>
